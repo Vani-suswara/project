@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Event Booking Application</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f2f4f7;
+        margin: 0;
+        padding: 0;
+    }
+
+    header {
+        background: #3949ab;
+        padding: 20px;
+        color: white;
+        text-align: center;
+        font-size: 26px;
+        font-weight: bold;
+    }
+
+    .container {
+        width: 90%;
+        margin: auto;
+        padding-top: 20px;
+    }
+
+    /* Search + Filter */
+    #searchBar, #categoryFilter {
+        padding: 10px;
+        margin: 10px 0;
+        width: 48%;
+        font-size: 16px;
+    }
+
+    .event-card {
+        background: white;
+        padding: 15px;
+        margin: 15px 0;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .event-card h3 {
+        margin: 0;
+        color: #333;
+    }
+
+    .btn {
+        background: #3949ab;
+        color: white;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .btn:hover {
+        background: #303f9f;
+    }
+
+    /* Booking Form */
+    #bookingForm {
+        display: none;
+        background: white;
+        padding: 20px;
+        margin-top: 20px;
+        border-radius: 10px;
+    }
+
+    #ticket {
+        display: none;
+        margin-top: 20px;
+        padding: 20px;
+        background: #c8e6c9;
+        border-radius: 10px;
+    }
+
+    /* Calendar */
+    #calendar {
+        margin-top: 30px;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+    }
+
+    .calendar-item {
+        padding: 10px;
+        background: #e3f2fd;
+        margin: 10px 0;
+        border-radius: 8px;
+    }
+</style>
+</head>
+<body>
+
+<header>Event Booking Application</header>
+
+<div class="container">
+
+    <!-- SEARCH & FILTER -->
+    <input type="text" id="searchBar" placeholder="Search events...">
+    <select id="categoryFilter">
+        <option value="all">All Categories</option>
+        <option value="music">Music</option>
+        <option value="tech">Tech</option>
+        <option value="sports">Sports</option>
+    </select>
+
+    <!-- EVENT LIST -->
+    <div id="eventList"></div>
+
+    <!-- BOOKING FORM -->
+    <div id="bookingForm">
+        <h2>Book Your Ticket</h2>
+        <p id="selectedEvent"></p>
+
+        <input type="text" id="userName" placeholder="Your Name" required><br><br>
+        <input type="email" id="userEmail" placeholder="Your Email" required><br><br>
+
+        <button class="btn" onclick="generateTicket()">Generate Ticket</button>
+    </div>
+
+    <!-- GENERATED TICKET -->
+    <div id="ticket"></div>
+
+    <!-- CALENDAR -->
+    <div id="calendar">
+        <h2>Upcoming Events Calendar</h2>
+        <div id="calendarList"></div>
+    </div>
+
+</div>
+
+<script>
+    const events = [
+        { id: 1, name: "Rock Music Festival", date: "2025-12-20", category: "music" },
+        { id: 2, name: "Tech Innovators Meetup", date: "2025-12-18", category: "tech" },
+        { id: 3, name: "Marathon 2025", date: "2025-12-25", category: "sports" },
+        { id: 4, name: "Classical Night", date: "2025-12-22", category: "music" },
+    ];
+
+    const eventList = document.getElementById('eventList');
+    const calendarList = document.getElementById('calendarList');
+
+    function loadEvents() {
+        eventList.innerHTML = "";
+        events.forEach(e => {
+            eventList.innerHTML += `
+                <div class="event-card">
+                    <h3>${e.name}</h3>
+                    <p><b>Date:</b> ${e.date}</p>
+                    <p><b>Category:</b> ${e.category}</p>
+                    <button class="btn" onclick="bookEvent(${e.id})">Book Now</button>
+                </div>
+            `;
+        });
+
+        loadCalendar();
+    }
+
+    function loadCalendar() {
+        calendarList.innerHTML = "";
+        events.forEach(e => {
+            calendarList.innerHTML += `
+                <div class="calendar-item">
+                    📅 <b>${e.date}</b> — ${e.name}
+                </div>
+            `;
+        });
+    }
+
+    loadEvents();
+
+    // SEARCH + FILTER
+    document.getElementById("searchBar").addEventListener("keyup", filterEvents);
+    document.getElementById("categoryFilter").addEventListener("change", filterEvents);
+
+    function filterEvents() {
+        let search = document.getElementById("searchBar").value.toLowerCase();
+        let category = document.getElementById("categoryFilter").value;
+
+        eventList.innerHTML = "";
+
+        events
+            .filter(e =>
+                (category === "all" || e.category === category) &&
+                e.name.toLowerCase().includes(search)
+            )
+            .forEach(e => {
+                eventList.innerHTML += `
+                    <div class="event-card">
+                        <h3>${e.name}</h3>
+                        <p><b>Date:</b> ${e.date}</p>
+                        <p><b>Category:</b> ${e.category}</p>
+                        <button class="btn" onclick="bookEvent(${e.id})">Book Now</button>
+                    </div>
+                `;
+            });
+    }
+
+    let selectedEventId = null;
+
+    function bookEvent(id) {
+        selectedEventId = id;
+        const event = events.find(e => e.id === id);
+
+        document.getElementById("selectedEvent").innerHTML =
+            `<b>Event:</b> ${event.name} <br><b>Date:</b> ${event.date}`;
+
+        document.getElementById("bookingForm").style.display = "block";
+        document.getElementById("ticket").style.display = "none";
+    }
+
+    function generateTicket() {
+        const name = document.getElementById("userName").value;
+        const email = document.getElementById("userEmail").value;
+
+        if (name === "" || email === "") {
+            alert("Please fill all details");
+            return;
+        }
+
+        const ticketID = "TKT" + Math.floor(Math.random() * 1000000);
+
+        document.getElementById("ticket").style.display = "block";
+        document.getElementById("ticket").innerHTML = `
+            <h2>🎟 Your Ticket</h2>
+            <p><b>Name:</b> ${name}</p>
+            <p><b>Email:</b> ${email}</p>
+            <p><b>Event:</b> ${events.find(e => e.id === selectedEventId).name}</p>
+            <p><b>Ticket ID:</b> ${ticketID}</p>
+        `;
+    }
+</script>
+
+</body>
+</html>
